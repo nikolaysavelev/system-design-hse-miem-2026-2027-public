@@ -21,14 +21,13 @@ import (
 	queueapi "github.com/nikolaysavelev/soldout/internal/queue/api"
 )
 
-// Интеграционный тест: два (и более) конкурентных hold на одно место → ровно один успех (I1).
-// Требует Docker; пропускается с -short.
-func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
+func bookingDB(t *testing.T) (context.Context, *db.Pool) {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("интеграционный тест: нужен Docker (пропуск с -short)")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
-	defer cancel()
+	t.Cleanup(cancel)
 
 	pgc, err := tcpostgres.Run(ctx, "postgres:17-alpine",
 		tcpostgres.WithDatabase("soldout"), tcpostgres.WithUsername("soldout"), tcpostgres.WithPassword("soldout"),
@@ -55,6 +54,52 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 		t.Fatalf("seed: %v", err)
 	}
 
+	return ctx, pool
+}
+
+// Разные места не должны позволять обойти общий лимит покупателя.
+func TestConcurrentHolds_UserLimit(t *testing.T) {
+	ctx, pool := bookingDB(t)
+	event := uuid.MustParse("10000000-0000-4000-8000-000000000001")
+	user := uuid.New()
+	cat := fakeCatalog{eventID: event, venueID: uuid.MustParse("20000000-0000-4000-8000-000000000001")}
+	svc := app.New(bookingpg.New(pool), cat, fakeQueue{}, fakePayment{}, fakeTickets{}, app.Options{}, slog.Default())
+
+	const attempts = 20
+	start := make(chan struct{})
+	results := make(chan error, attempts)
+	for seat := int64(1); seat <= attempts; seat++ {
+		go func() {
+			<-start
+			_, err := svc.CreateHold(ctx, api.CreateHoldInput{
+				EventID: event, SeatID: seat, UserID: user, AdmissionToken: "ok",
+			})
+			results <- err
+		}()
+	}
+	close(start)
+	accepted := 0
+	for range attempts {
+		if err := <-results; err == nil {
+			accepted++
+		} else if !errors.Is(err, api.ErrHoldLimit) {
+			t.Errorf("неожиданный ответ: %v", err)
+		}
+	}
+	var active int
+	if err := pool.QueryRow(ctx, `/* test.active_by_user */
+		SELECT count(*) FROM holds WHERE user_id=$1 AND event_id=$2 AND status='active'`, user, event).Scan(&active); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("запросов %d, успешных %d, активных мест в БД %d", attempts, accepted, active)
+	if accepted != 4 || active != 4 {
+		t.Fatal("у одного покупателя должно быть ровно четыре места")
+	}
+}
+
+// Интеграционный тест: два (и более) конкурентных hold на одно место → ровно один успех (I1).
+func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
+	ctx, pool := bookingDB(t)
 	eventID := uuid.MustParse("10000000-0000-4000-8000-000000000001")
 	venueID := uuid.MustParse("20000000-0000-4000-8000-000000000001")
 	svc := app.New(bookingpg.New(pool), fakeCatalog{eventID: eventID, venueID: venueID}, fakeQueue{}, fakePayment{}, fakeTickets{},
@@ -157,14 +202,29 @@ func TestConcurrentHolds_ExactlyOneWins(t *testing.T) {
 	}
 }
 
-type fakeCatalog struct{ eventID, venueID uuid.UUID }
+type fakeCatalog struct {
+	eventID, venueID uuid.UUID
+	closed           bool
+}
+
+func (f fakeCatalog) SectorLayout(_ context.Context, sector uuid.UUID) (catalogapi.Layout, error) {
+	seats := make([]catalogapi.Seat, 4)
+	for i, id := range []int64{4, 5, 6, 7} {
+		seats[i] = catalogapi.Seat{ID: id, SectorID: sector, VenueID: f.venueID, RowNo: 1, SeatNo: 4 + i}
+	}
+	return catalogapi.Layout{VenueID: f.venueID, Kind: catalogapi.SectorSeated, Seats: seats}, nil
+}
 
 func (f fakeCatalog) ListEvents(context.Context) ([]catalogapi.Event, error) { return nil, nil }
 func (f fakeCatalog) GetEvent(_ context.Context, id uuid.UUID) (catalogapi.Event, error) {
 	if id != f.eventID {
 		return catalogapi.Event{}, catalogapi.ErrEventNotFound
 	}
-	return catalogapi.Event{ID: id, VenueID: f.venueID, SalesState: catalogapi.SalesOpen}, nil
+	state := catalogapi.SalesOpen
+	if f.closed {
+		state = catalogapi.SalesClosed
+	}
+	return catalogapi.Event{ID: id, VenueID: f.venueID, SalesState: state}, nil
 }
 func (f fakeCatalog) GetSeat(_ context.Context, seatID int64) (catalogapi.Seat, error) {
 	return catalogapi.Seat{ID: seatID, VenueID: f.venueID}, nil

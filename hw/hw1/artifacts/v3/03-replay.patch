@@ -1,0 +1,40 @@
+--- a/soldout/internal/booking/app/group.go
++++ b/soldout/internal/booking/app/group.go
+@@ -35,9 +35,6 @@
+ 	if err != nil {
+ 		return group, false, err
+ 	}
+-	if ev.SalesState != catalog.SalesOpen {
+-		return group, false, api.ErrSalesClosed
+-	}
+ 	layout, err := s.catalog.SectorLayout(ctx, in.SectorID)
+ 	if err != nil {
+ 		return group, false, err
+@@ -49,7 +46,7 @@
+ 		otel.SetAttributes(ctx, otel.Int("group.attempt", attempt))
+ 		err = s.store.InTx(ctx, func(tx Tx) error {
+ 			var e error
+-			group, created, e = s.reserveGroup(ctx, tx, in, layout)
++			group, created, e = s.reserveGroup(ctx, tx, in, layout, ev.SalesState)
+ 			return e
+ 		})
+ 		if errors.Is(err, api.ErrSeatHeld) {
+@@ -68,13 +65,17 @@
+ 	return api.HoldGroup{}, false, api.ErrGroupBusy
+ }
+ 
+-func (s *Service) reserveGroup(ctx context.Context, tx Tx, in api.CreateGroupInput, layout catalog.Layout) (api.HoldGroup, bool, error) {
++func (s *Service) reserveGroup(ctx context.Context, tx Tx, in api.CreateGroupInput, layout catalog.Layout, sales catalog.SalesState) (api.HoldGroup, bool, error) {
+ 	if err := tx.LockUser(ctx, in.EventID, in.UserID); err != nil {
+ 		return api.HoldGroup{}, false, err
+ 	}
+ 	group, found, err := tx.FindGroup(ctx, in)
+ 	if err != nil || found {
+ 		return group, false, err
++	}
++	// После закрытия продаж можно только получить результат прошлой попытки.
++	if sales != catalog.SalesOpen {
++		return group, false, api.ErrSalesClosed
+ 	}
+ 	count, err := tx.CountUserHolds(ctx, in.EventID, in.UserID)
+ 	if err != nil {

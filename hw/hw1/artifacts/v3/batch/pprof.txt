@@ -1,0 +1,39 @@
+File: soldout
+Build ID: a8b66a531dd930be3abbfeeef23dc02305edef4e
+Type: cpu
+Time: 2026-12-22 12:05:47 MSK
+Duration: 20s, Total samples = 2.14s (10.70%)
+Showing nodes accounting for 1.39s, 64.95% of 2.14s total
+Dropped 181 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 305
+      flat  flat%   sum%        cum   cum%
+     0.78s 36.45% 36.45%      0.78s 36.45%  internal/runtime/syscall/linux.Syscall6
+     0.12s  5.61% 42.06%      0.12s  5.61%  runtime.futex
+     0.04s  1.87% 43.93%      0.05s  2.34%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.04s  1.87% 45.79%      0.04s  1.87%  runtime.nanotime (inline)
+     0.03s  1.40% 47.20%      0.03s  1.40%  go.opentelemetry.io/otel/semconv/v1.40.0/dbconv.ClientOperationDuration.RecordSet
+     0.03s  1.40% 48.60%      0.03s  1.40%  runtime.mallocgcSmallScanNoHeaderSC6
+     0.02s  0.93% 49.53%      0.02s  0.93%  context.(*valueCtx).Done
+     0.02s  0.93% 50.47%      0.02s  0.93%  runtime.(*itabTableType).find
+     0.02s  0.93% 51.40%      0.02s  0.93%  runtime.mallocgcSmallNoScanSC5
+     0.02s  0.93% 52.34%      0.02s  0.93%  runtime.memclrNoHeapPointers
+     0.02s  0.93% 53.27%      0.02s  0.93%  runtime.memmove
+     0.02s  0.93% 54.21%      0.02s  0.93%  runtime.readvarint (inline)
+     0.02s  0.93% 55.14%      0.04s  1.87%  runtime.scanObject
+     0.02s  0.93% 56.07%      0.02s  0.93%  runtime.tryDeferToSpanScan
+     0.02s  0.93% 57.01%      0.02s  0.93%  runtime.typePointers.next
+     0.02s  0.93% 57.94%      0.02s  0.93%  strconv.IsPrint
+     0.02s  0.93% 58.88%      0.02s  0.93%  unicode/utf8.DecodeRuneInString (inline)
+     0.01s  0.47% 59.35%      0.05s  2.34%  context.(*afterFuncCtx).cancel
+     0.01s  0.47% 59.81%      0.05s  2.34%  context.WithDeadlineCause
+     0.01s  0.47% 60.28%      0.06s  2.80%  context.WithTimeout
+     0.01s  0.47% 60.75%      0.02s  0.93%  encoding/json.(*Encoder).Encode
+     0.01s  0.47% 61.21%      0.08s  3.74%  fmt.(*pp).doPrintf
+     0.01s  0.47% 61.68%      0.02s  0.93%  fmt.(*pp).handleMethods
+     0.01s  0.47% 62.15%      0.05s  2.34%  github.com/exaring/otelpgx.(*Tracer).TraceQueryStart
+     0.01s  0.47% 62.62%      0.90s 42.06%  github.com/go-chi/chi/v5/middleware.RequestID.func1
+     0.01s  0.47% 63.08%      0.03s  1.40%  github.com/jackc/pgx/v5.(*baseRows).Scan
+     0.01s  0.47% 63.55%      0.11s  5.14%  github.com/jackc/pgx/v5/pgconn/internal/bgreader.(*BGReader).Read
+     0.01s  0.47% 64.02%      0.12s  5.61%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.01s  0.47% 64.49%      0.02s  0.93%  github.com/nikolaysavelev/soldout/internal/booking/adapters/pg.scanOrder
+     0.01s  0.47% 64.95%      0.29s 13.55%  github.com/nikolaysavelev/soldout/internal/catalog/adapters/pg.(*Repo).ApplySeatState.func1

@@ -1,0 +1,39 @@
+File: soldout
+Build ID: a8b66a531dd930be3abbfeeef23dc02305edef4e
+Type: cpu
+Time: 2026-12-22 12:08:22 MSK
+Duration: 20s, Total samples = 2.14s (10.70%)
+Showing nodes accounting for 1.42s, 66.36% of 2.14s total
+Dropped 232 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 286
+      flat  flat%   sum%        cum   cum%
+     0.80s 37.38% 37.38%      0.80s 37.38%  internal/runtime/syscall/linux.Syscall6
+     0.12s  5.61% 42.99%      0.12s  5.61%  runtime.futex
+     0.05s  2.34% 45.33%      0.12s  5.61%  runtime.mallocgc
+     0.04s  1.87% 47.20%      0.04s  1.87%  runtime.nanotime (inline)
+     0.03s  1.40% 48.60%      0.27s 12.62%  github.com/jackc/pgx/v5.(*Conn).Query
+     0.03s  1.40% 50.00%      0.05s  2.34%  regexp.(*Regexp).tryBacktrack
+     0.03s  1.40% 51.40%      0.03s  1.40%  runtime.casgstatus
+     0.03s  1.40% 52.80%      0.04s  1.87%  runtime.typePointers.next
+     0.02s  0.93% 53.74%      0.02s  0.93%  github.com/felixge/httpsnoop.(*rw509).Header
+     0.02s  0.93% 54.67%      0.03s  1.40%  github.com/jackc/pgx/v5/pgtype.(*Map).planScan
+     0.02s  0.93% 55.61%      0.02s  0.93%  log/slog.Value.Kind (inline)
+     0.02s  0.93% 56.54%      0.02s  0.93%  runtime.acquirem (inline)
+     0.02s  0.93% 57.48%      0.02s  0.93%  runtime.getGCMask (inline)
+     0.02s  0.93% 58.41%      0.02s  0.93%  runtime.memmove
+     0.02s  0.93% 59.35%      0.02s  0.93%  time.now
+     0.01s  0.47% 59.81%      0.03s  1.40%  context.WithValue
+     0.01s  0.47% 60.28%      0.02s  0.93%  crypto/internal/sysrand.Read
+     0.01s  0.47% 60.75%         1s 46.73%  github.com/go-chi/chi/v5.(*Mux).ServeHTTP
+     0.01s  0.47% 61.21%      0.52s 24.30%  github.com/jackc/pgx/v5.(*Conn).exec
+     0.01s  0.47% 61.68%      0.04s  1.87%  github.com/jackc/pgx/v5.(*connRow).Scan
+     0.01s  0.47% 62.15%      0.02s  0.93%  github.com/jackc/pgx/v5/pgconn.(*MultiResultReader).receiveMessage
+     0.01s  0.47% 62.62%      0.02s  0.93%  github.com/jackc/pgx/v5/pgconn.(*ResultReader).Close
+     0.01s  0.47% 63.08%      0.11s  5.14%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.01s  0.47% 63.55%      0.09s  4.21%  github.com/jackc/pgx/v5/pgtype.(*encodePlanDriverValuer).Encode
+     0.01s  0.47% 64.02%      0.03s  1.40%  github.com/nikolaysavelev/soldout/internal/payment/app.(*Service).Charge
+     0.01s  0.47% 64.49%      0.18s  8.41%  github.com/nikolaysavelev/soldout/internal/platform/db.(*Pool).Begin
+     0.01s  0.47% 64.95%      0.07s  3.27%  github.com/nikolaysavelev/soldout/internal/platform/db.(*Pool).acquire
+     0.01s  0.47% 65.42%      0.05s  2.34%  go.opentelemetry.io/otel/exporters/otlp/otlptrace/internal/tracetransform.span
+     0.01s  0.47% 65.89%      0.02s  0.93%  go.opentelemetry.io/otel/sdk/trace.(*tracer).newRecordingSpan
+     0.01s  0.47% 66.36%      0.02s  0.93%  google.golang.org/protobuf/internal/impl.(*MessageInfo).initOneofFieldCoders.func4

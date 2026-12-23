@@ -24,6 +24,11 @@ import (
 
 // Tx — операции внутри транзакции.
 type Tx interface {
+	LockUser(ctx context.Context, eventID, userID uuid.UUID) error
+	FindGroup(ctx context.Context, in api.CreateGroupInput) (api.HoldGroup, bool, error)
+	TakenSeats(ctx context.Context, eventID uuid.UUID) (map[int64]bool, error)
+	InsertGroup(ctx context.Context, in api.CreateGroupInput, group api.HoldGroup, now time.Time) error
+	LockGroupSeats(ctx context.Context, eventID uuid.UUID, seatIDs []int64) error
 	LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64) error
 	CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error)
 	SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error)
@@ -121,6 +126,9 @@ func (s *Service) CreateHold(ctx context.Context, in api.CreateHoldInput) (api.H
 	hold := domain.NewHold(in.EventID, in.SeatID, in.UserID, s.now(), s.opts.HoldTTL)
 	err = s.store.InTx(ctx, func(tx Tx) error {
 		// Сериализуем конкурентов на одно место. На L1 — без try-lock: очередь на «горячем» месте (см. занятие 2).
+		if err := tx.LockUser(ctx, in.EventID, in.UserID); err != nil {
+			return err
+		}
 		if err := tx.LockSeat(ctx, in.EventID, in.SeatID); err != nil {
 			return err
 		}

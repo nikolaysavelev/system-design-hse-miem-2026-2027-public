@@ -47,6 +47,23 @@ var invariants = []invariant{
 		) d`},
 }
 
+// I7 сравнивает заголовок с реальными координатами, включая неполные и пустые группы.
+var invariantI7 = invariant{"I7", "состав группы соответствует заказанному отрезку", `
+    SELECT count(*) FROM (
+        SELECT g.id FROM hold_groups g
+        LEFT JOIN holds h ON h.group_id = g.id
+        LEFT JOIN seats s ON s.id = h.seat_id
+        LEFT JOIN sectors sec ON sec.id = s.sector_id
+        LEFT JOIN events e ON e.id = g.event_id
+        GROUP BY g.id
+        HAVING count(h.id) <> g.size OR count(DISTINCT s.seat_no) <> g.size
+            OR min(s.seat_no) <> g.first_no OR max(s.seat_no) <> g.first_no + g.size - 1
+            OR count(DISTINCT h.created_at) <> 1 OR count(DISTINCT h.expires_at) <> 1
+            OR bool_or(h.event_id <> g.event_id OR h.user_id <> g.user_id
+                 OR s.sector_id <> g.sector_id OR s.row_no <> g.row_no
+                 OR sec.kind <> 'seated' OR sec.venue_id IS DISTINCT FROM e.venue_id)
+    ) bad`}
+
 var invariantI6 = invariant{"I6", "проекция карты (catalog_seat_state) совпадает с истиной (holds) — с занятия 2", `
 		SELECT (SELECT count(*) FROM (
 			SELECT h.event_id, h.seat_id, CASE h.status WHEN 'confirmed' THEN 'sold' ELSE 'held' END AS state
@@ -95,6 +112,8 @@ func main() {
 	if *withI5 {
 		checks = append(checks, invariantI5)
 	}
+
+	checks = append(checks, invariantI7)
 
 	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
 	fmt.Fprintln(tw, "ID\tИнвариант\tНарушений\tСтатус")

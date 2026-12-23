@@ -103,3 +103,35 @@ func TestSectorSeatMap_SingleflightOnMiss(t *testing.T) {
 		t.Fatalf("ожидалось одно фоновое обновление (2 запроса к БД всего), получено %d", n)
 	}
 }
+
+// Схема для бронирования не зависит от порядка первичных ключей и изменений копии у клиента.
+type layoutRepo struct {
+	*fakeRepo
+	reads int
+}
+
+func (r *layoutRepo) SeatsBySector(context.Context, uuid.UUID) ([]domain.Seat, error) {
+	r.reads++
+	return []domain.Seat{
+		{ID: 1, RowNo: 2, SeatNo: 1},
+		{ID: 2, RowNo: 1, SeatNo: 2},
+		{ID: 3, RowNo: 1, SeatNo: 1},
+	}, nil
+}
+
+func TestSectorLayout(t *testing.T) {
+	id := uuid.New()
+	repo := &layoutRepo{fakeRepo: &fakeRepo{sector: domain.Sector{ID: id, VenueID: uuid.New(), Kind: api.SectorSeated}}}
+	svc := New(repo, nil, Options{}, nil, slog.Default())
+	for i := 0; i < 2; i++ {
+		got, err := svc.SectorLayout(context.Background(), id)
+		if err != nil || got.VenueID != repo.sector.VenueID || len(got.Seats) != 3 ||
+			got.Seats[0].ID != 3 || got.Seats[1].ID != 2 || got.Seats[2].ID != 1 {
+			t.Fatalf("схема %+v, ошибка %v", got, err)
+		}
+		got.Seats[0].ID = 0
+	}
+	if repo.reads != 1 {
+		t.Fatalf("схема прочитана %d раз", repo.reads)
+	}
+}

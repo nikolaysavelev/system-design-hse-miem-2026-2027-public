@@ -122,6 +122,24 @@ type CreateHoldInput struct {
 	AdmissionToken string
 }
 
+// CreateGroupInput — POST /v1/holds/group.
+type CreateGroupInput struct {
+	EventID, SectorID, UserID      uuid.UUID
+	Size                           int
+	AdmissionToken, IdempotencyKey string
+}
+
+// HoldGroup — результат подбора. Пары hold_ids и seat_ids отсортированы по ID места.
+type HoldGroup struct {
+	ID        uuid.UUID   `json:"group_id"`
+	SectorID  uuid.UUID   `json:"sector_id"`
+	RowNo     int         `json:"row_no"`
+	FirstNo   int         `json:"first_no"`
+	HoldIDs   []uuid.UUID `json:"hold_ids"`
+	SeatIDs   []int64     `json:"seat_ids"`
+	ExpiresAt time.Time   `json:"expires_at"`
+}
+
 // CreateOrderInput — POST /v1/orders.
 type CreateOrderInput struct {
 	HoldIDs        []uuid.UUID
@@ -137,6 +155,8 @@ type PayOrderInput struct {
 
 // Ошибки модуля.
 var (
+	ErrNoAdjacent          = errors.New("booking: нет соседних мест")
+	ErrGroupBusy           = errors.New("booking: места занял другой покупатель, повторите запрос")
 	ErrSeatHeld            = errors.New("booking: место уже удержано")
 	ErrSeatSold            = errors.New("booking: место уже продано")
 	ErrSeatNotInEvent      = errors.New("booking: место не относится к площадке мероприятия")
@@ -201,6 +221,7 @@ type SoldCounter interface {
 
 // Service — публичный сервис бронирования.
 type Service interface {
+	CreateGroup(ctx context.Context, in CreateGroupInput) (HoldGroup, bool, error)
 	SeatStateReader
 	SoldCounter
 	CreateHold(ctx context.Context, in CreateHoldInput) (Hold, error)

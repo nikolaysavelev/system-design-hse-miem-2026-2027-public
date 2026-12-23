@@ -55,6 +55,13 @@ type Seat struct {
 	SeatNo   int       `json:"num"`
 }
 
+// Layout — неизменяемая схема сектора без статусов мест. Порядок по ряду и номеру.
+type Layout struct {
+	VenueID uuid.UUID
+	Kind    SectorKind
+	Seats   []Seat
+}
+
 // SeatMap — сводка карты зала по секторам (с занятия 2 полная карта не отдаётся: см. SectorSeatMap).
 type SeatMap struct {
 	EventID uuid.UUID       `json:"event_id"`
@@ -119,6 +126,7 @@ var (
 
 // Service — публичный сервис каталога.
 type Service interface {
+	SectorLayout(ctx context.Context, sectorID uuid.UUID) (Layout, error)
 	ListEvents(ctx context.Context) ([]Event, error)
 	GetEvent(ctx context.Context, id uuid.UUID) (Event, error)
 	GetSeat(ctx context.Context, seatID int64) (Seat, error)

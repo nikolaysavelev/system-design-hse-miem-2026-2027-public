@@ -1,0 +1,35 @@
+                                                                          QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=194.51..197.01 rows=1000 width=48) (actual time=0.261..0.285 rows=1000 loops=1)
+   Sort Key: s.id
+   Sort Method: quicksort  Memory: 87kB
+   Buffers: shared hit=19
+   ->  Nested Loop  (cost=32.04..144.69 rows=1000 width=48) (actual time=0.059..0.166 rows=1000 loops=1)
+         Buffers: shared hit=16
+         ->  Seq Scan on sectors sec  (cost=0.00..1.15 rows=1 width=32) (actual time=0.008..0.008 rows=1 loops=1)
+               Filter: (id = '30000000-0000-4000-8000-0000000007d1'::uuid)
+               Rows Removed by Filter: 11
+               Buffers: shared hit=1
+         ->  Bitmap Heap Scan on seats s  (cost=32.04..133.53 rows=1000 width=32) (actual time=0.050..0.095 rows=1000 loops=1)
+               Recheck Cond: (sector_id = '30000000-0000-4000-8000-0000000007d1'::uuid)
+               Heap Blocks: exact=8
+               Buffers: shared hit=15
+               ->  Bitmap Index Scan on seats_sector_id_row_no_seat_no_key  (cost=0.00..31.79 rows=1000 width=0) (actual time=0.046..0.046 rows=1000 loops=1)
+                     Index Cond: (sector_id = '30000000-0000-4000-8000-0000000007d1'::uuid)
+                     Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=157
+ Planning Time: 0.362 ms
+ Execution Time: 0.348 ms
+(21 rows)
+
+                                                       QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on holds  (cost=0.00..54.30 rows=1620 width=8) (actual time=0.007..0.232 rows=1620 loops=1)
+   Filter: ((status = ANY ('{active,confirmed}'::text[])) AND (event_id = '10000000-0000-4000-8000-000000000002'::uuid))
+   Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=163
+ Planning Time: 0.421 ms
+ Execution Time: 0.270 ms
+(7 rows)

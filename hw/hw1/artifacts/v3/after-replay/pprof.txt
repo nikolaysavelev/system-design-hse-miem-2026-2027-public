@@ -1,0 +1,39 @@
+File: soldout
+Build ID: 83fb57cb4a5edb2f559ad400871fb3c2bcfaaa2e
+Type: cpu
+Time: 2026-12-23 14:05:45 MSK
+Duration: 20s, Total samples = 2.12s (10.60%)
+Showing nodes accounting for 1.37s, 64.62% of 2.12s total
+Dropped 221 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 298
+      flat  flat%   sum%        cum   cum%
+     0.76s 35.85% 35.85%      0.76s 35.85%  internal/runtime/syscall/linux.Syscall6
+     0.13s  6.13% 41.98%      0.13s  6.13%  runtime.futex
+     0.07s  3.30% 45.28%      0.07s  3.30%  runtime.nanotime (inline)
+     0.04s  1.89% 47.17%      0.04s  1.89%  runtime.memclrNoHeapPointers
+     0.03s  1.42% 48.58%      0.03s  1.42%  go.opentelemetry.io/otel/sdk/trace.(*batchSpanProcessor).OnStart
+     0.03s  1.42% 50.00%      0.18s  8.49%  runtime.mallocgc
+     0.02s  0.94% 50.94%      0.03s  1.42%  github.com/jackc/pgx/v5.(*baseRows).Scan
+     0.02s  0.94% 51.89%      0.04s  1.89%  github.com/nikolaysavelev/soldout/internal/catalog/app.(*Service).SectorLayout
+     0.02s  0.94% 52.83%      0.02s  0.94%  regexp/syntax.(*Inst).MatchRunePos
+     0.02s  0.94% 53.77%      0.09s  4.25%  runtime.mallocgcSmallScanNoHeader
+     0.02s  0.94% 54.72%      0.04s  1.89%  runtime.scanObject
+     0.02s  0.94% 55.66%      0.02s  0.94%  runtime.typePointers.next
+     0.02s  0.94% 56.60%      0.04s  1.89%  time.now
+     0.01s  0.47% 57.08%      0.08s  3.77%  bufio.(*Writer).Flush
+     0.01s  0.47% 57.55%      0.02s  0.94%  context.(*afterFuncCtx).cancel
+     0.01s  0.47% 58.02%      0.02s  0.94%  encoding/json/v2.Marshal
+     0.01s  0.47% 58.49%      0.02s  0.94%  encoding/json/v2.makeStructArshaler.func2
+     0.01s  0.47% 58.96%      0.02s  0.94%  fmt.(*fmt).fmtQ
+     0.01s  0.47% 59.43%      0.14s  6.60%  github.com/jackc/pgx/v5/multitracer.(*Tracer).TraceQueryEnd
+     0.01s  0.47% 59.91%      0.06s  2.83%  github.com/jackc/pgx/v5/pgconn.(*MultiResultReader).NextResult
+     0.01s  0.47% 60.38%      0.02s  0.94%  github.com/jackc/pgx/v5/pgconn.(*MultiResultReader).receiveMessage
+     0.01s  0.47% 60.85%      0.11s  5.19%  github.com/jackc/pgx/v5/pgtype.(*Map).Encode
+     0.01s  0.47% 61.32%      0.02s  0.94%  github.com/jackc/pgx/v5/pgtype.(*Map).planScan
+     0.01s  0.47% 61.79%      0.03s  1.42%  github.com/nikolaysavelev/soldout/internal/ticketing/adapters/pg.(*Repo).InsertIfAbsent
+     0.01s  0.47% 62.26%      0.02s  0.94%  github.com/prometheus/client_golang/prometheus.(*MetricVec).hashLabelValues
+     0.01s  0.47% 62.74%      0.03s  1.42%  go.opentelemetry.io/otel/sdk/trace.(*batchSpanProcessor).enqueueDrop
+     0.01s  0.47% 63.21%      0.04s  1.89%  go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).SetAttributes
+     0.01s  0.47% 63.68%      0.03s  1.42%  go.opentelemetry.io/otel/sdk/trace.monotonicEndTime
+     0.01s  0.47% 64.15%      0.03s  1.42%  google.golang.org/protobuf/internal/impl.(*MessageInfo).sizePointerSlow
+     0.01s  0.47% 64.62%      0.14s  6.60%  internal/poll.(*FD).Read

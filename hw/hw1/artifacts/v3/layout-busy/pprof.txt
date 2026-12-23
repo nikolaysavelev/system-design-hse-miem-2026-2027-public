@@ -1,0 +1,39 @@
+File: soldout
+Build ID: 3ecdbf3dea37fac41d81a0f51d93713fd324a4a2
+Type: cpu
+Time: 2026-12-22 12:01:56 MSK
+Duration: 20s, Total samples = 2.90s (14.50%)
+Showing nodes accounting for 1.64s, 56.55% of 2.90s total
+Dropped 254 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 391
+      flat  flat%   sum%        cum   cum%
+     0.89s 30.69% 30.69%      0.89s 30.69%  internal/runtime/syscall/linux.Syscall6
+     0.14s  4.83% 35.52%      0.14s  4.83%  runtime.futex
+     0.05s  1.72% 37.24%      0.05s  1.72%  runtime.memclrNoHeapPointers
+     0.04s  1.38% 38.62%      0.05s  1.72%  runtime.mapaccess2_fast32
+     0.03s  1.03% 39.66%      0.40s 13.79%  github.com/jackc/pgx/v5.(*Conn).Query
+     0.03s  1.03% 40.69%      0.04s  1.38%  runtime.reentersyscall
+     0.03s  1.03% 41.72%      0.04s  1.38%  runtime.typePointers.next
+     0.02s  0.69% 42.41%      0.02s  0.69%  context.(*timerCtx).Done
+     0.02s  0.69% 43.10%      0.02s  0.69%  context.value
+     0.02s  0.69% 43.79%      0.06s  2.07%  github.com/exaring/otelpgx.(*Tracer).TraceQueryStart
+     0.02s  0.69% 44.48%      0.02s  0.69%  github.com/jackc/pgx/v5/internal/pgio.AppendUint32
+     0.02s  0.69% 45.17%      0.05s  1.72%  github.com/jackc/pgx/v5/pgconn.(*PgConn).execExtendedPrefix
+     0.02s  0.69% 45.86%      0.13s  4.48%  github.com/jackc/pgx/v5/pgconn.(*ResultReader).receiveMessage
+     0.02s  0.69% 46.55%      0.02s  0.69%  github.com/jackc/pgx/v5/pgtype.TryWrapBuiltinTypeEncodePlan
+     0.02s  0.69% 47.24%      0.03s  1.03%  go.opentelemetry.io/otel/sdk/trace.(*tracer).newSpan
+     0.02s  0.69% 47.93%      0.02s  0.69%  google.golang.org/protobuf/encoding/protowire.AppendVarint
+     0.02s  0.69% 48.62%      0.02s  0.69%  internal/runtime/maps.(*ctrlGroup).setEmpty
+     0.02s  0.69% 49.31%      0.02s  0.69%  internal/runtime/maps.memHashAES
+     0.02s  0.69% 50.00%      0.04s  1.38%  net/http.(*connReader).Read
+     0.02s  0.69% 50.69%      0.02s  0.69%  runtime.(*mspan).writeHeapBitsSmall
+     0.02s  0.69% 51.38%      0.02s  0.69%  runtime.(*sweepLocked).sweep
+     0.02s  0.69% 52.07%      0.02s  0.69%  runtime.getMCache
+     0.02s  0.69% 52.76%      0.02s  0.69%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.02s  0.69% 53.45%      0.02s  0.69%  runtime.mapaccess2_faststr
+     0.02s  0.69% 54.14%      0.02s  0.69%  runtime.nanotime
+     0.02s  0.69% 54.83%      0.02s  0.69%  runtime.nanotime1
+     0.02s  0.69% 55.52%      0.02s  0.69%  runtime.typehash
+     0.01s  0.34% 55.86%      0.03s  1.03%  bufio.(*Reader).ReadByte
+     0.01s  0.34% 56.21%      0.02s  0.69%  context.(*cancelCtx).cancel
+     0.01s  0.34% 56.55%      0.09s  3.10%  context.AfterFunc.func1

@@ -1,0 +1,28 @@
+23.12.2026. Фрагменты вывода go test из каталога soldout. Логи запуска контейнеров опущены.
+
+Лимит одиночных удержаний одного покупателя на разных местах
+$ go test -count=1 -v -run '^TestConcurrentHolds_UserLimit$' ./internal/booking/adapters/pg
+
+До исправления. В копию lesson-5 добавлены тест и подготовка БД из текущей версии.
+Бизнес-логика и миграции взяты из тега без изменений.
+=== RUN   TestConcurrentHolds_UserLimit
+    store_integration_test.go:94: запросов 20, успешных 20, активных мест в БД 20
+    store_integration_test.go:96: у одного покупателя должно быть ровно четыре места
+--- FAIL: TestConcurrentHolds_UserLimit (1.92s)
+
+После добавления общей блокировки покупателя и мероприятия
+=== RUN   TestConcurrentHolds_UserLimit
+    store_integration_test.go:94: запросов 20, успешных 4, активных мест в БД 4
+--- PASS: TestConcurrentHolds_UserLimit (1.72s)
+
+Повтор успешного запроса после закрытия продаж
+$ go test -count=1 -v -run '^TestGroupReplayAfterSalesClose$' ./internal/booking/adapters/pg
+
+До 03-replay.patch
+=== RUN   TestGroupReplayAfterSalesClose
+    group_integration_test.go:123: повтор после закрытия продаж: created=false, err=booking: продажи не открыты, ответ совпал=false
+--- FAIL: TestGroupReplayAfterSalesClose (4.43s)
+
+После 03-replay.patch
+=== RUN   TestGroupReplayAfterSalesClose
+--- PASS: TestGroupReplayAfterSalesClose (1.77s)

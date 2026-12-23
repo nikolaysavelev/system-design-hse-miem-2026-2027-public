@@ -1,0 +1,39 @@
+File: soldout
+Build ID: 9d97eb89ac5e6382c3afa97ab68d287900f85679
+Type: cpu
+Time: 2026-12-22 11:59:48 MSK
+Duration: 20s, Total samples = 2.59s (12.95%)
+Showing nodes accounting for 1.50s, 57.92% of 2.59s total
+Dropped 254 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 335
+      flat  flat%   sum%        cum   cum%
+     0.81s 31.27% 31.27%      0.81s 31.27%  internal/runtime/syscall/linux.Syscall6
+     0.09s  3.47% 34.75%      0.09s  3.47%  runtime.futex
+     0.05s  1.93% 36.68%      0.05s  1.93%  runtime.typePointers.next
+     0.04s  1.54% 38.22%      0.14s  5.41%  runtime.scanObject
+     0.04s  1.54% 39.77%      0.04s  1.54%  runtime.tryDeferToSpanScan
+     0.03s  1.16% 40.93%      0.17s  6.56%  runtime.mallocgc
+     0.03s  1.16% 42.08%      0.03s  1.16%  runtime.memmove
+     0.03s  1.16% 43.24%      0.03s  1.16%  runtime.nanotime (inline)
+     0.02s  0.77% 44.02%      0.02s  0.77%  context.value
+     0.02s  0.77% 44.79%      1.32s 50.97%  github.com/go-chi/chi/v5/middleware.RequestID.func1
+     0.02s  0.77% 45.56%      0.03s  1.16%  github.com/google/uuid.Parse
+     0.02s  0.77% 46.33%      0.16s  6.18%  github.com/jackc/pgx/v5.(*baseRows).Scan
+     0.02s  0.77% 47.10%      0.02s  0.77%  github.com/jackc/pgx/v5/pgproto3.(*DataRow).Decode
+     0.02s  0.77% 47.88%      0.09s  3.47%  github.com/jackc/pgx/v5/pgproto3.(*chunkReader).Next
+     0.02s  0.77% 48.65%      0.04s  1.54%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncode
+     0.02s  0.77% 49.42%      0.02s  0.77%  go.opentelemetry.io/otel/propagation.compositeTextMapPropagator.Extract
+     0.02s  0.77% 50.19%      0.02s  0.77%  google.golang.org/protobuf/encoding/protowire.AppendVarint
+     0.02s  0.77% 50.97%      0.02s  0.77%  regexp/syntax.(*Inst).MatchRunePos
+     0.02s  0.77% 51.74%      0.02s  0.77%  runtime.findfunc
+     0.02s  0.77% 52.51%      0.04s  1.54%  runtime.gcmarknewobject
+     0.02s  0.77% 53.28%      0.04s  1.54%  runtime.injectglist
+     0.02s  0.77% 54.05%      0.05s  1.93%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.02s  0.77% 54.83%      0.03s  1.16%  runtime.mallocgcSmallScanNoHeaderSC7
+     0.02s  0.77% 55.60%      0.02s  0.77%  runtime.pageIndexOf (inline)
+     0.01s  0.39% 55.98%      0.07s  2.70%  context.(*cancelCtx).propagateCancel
+     0.01s  0.39% 56.37%      0.02s  0.77%  encoding/json/v2.MarshalEncode
+     0.01s  0.39% 56.76%      0.02s  0.77%  encoding/json/v2.makeStructArshaler.func3
+     0.01s  0.39% 57.14%      0.03s  1.16%  fmt.(*pp).doPrintf
+     0.01s  0.39% 57.53%      0.05s  1.93%  github.com/exaring/otelpgx.(*Tracer).TraceQueryStart
+     0.01s  0.39% 57.92%      1.26s 48.65%  github.com/go-chi/chi/v5.(*Mux).routeHTTP

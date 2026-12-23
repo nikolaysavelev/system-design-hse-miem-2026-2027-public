@@ -1,0 +1,39 @@
+File: soldout
+Build ID: 3ecdbf3dea37fac41d81a0f51d93713fd324a4a2
+Type: cpu
+Time: 2026-12-22 12:03:46 MSK
+Duration: 20s, Total samples = 2.17s (10.85%)
+Showing nodes accounting for 1.44s, 66.36% of 2.17s total
+Dropped 214 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 310
+      flat  flat%   sum%        cum   cum%
+     0.78s 35.94% 35.94%      0.78s 35.94%  internal/runtime/syscall/linux.Syscall6
+     0.12s  5.53% 41.47%      0.12s  5.53%  runtime.futex
+     0.05s  2.30% 43.78%      0.05s  2.30%  runtime.memmove
+     0.05s  2.30% 46.08%      0.05s  2.30%  runtime.nanotime (inline)
+     0.04s  1.84% 47.93%      0.04s  1.84%  runtime.memclrNoHeapPointers
+     0.04s  1.84% 49.77%      0.06s  2.76%  runtime.scanObject
+     0.03s  1.38% 51.15%      0.03s  1.38%  runtime.memequal
+     0.02s  0.92% 52.07%      0.02s  0.92%  github.com/jackc/pgx/v5/pgtype.TryWrapPtrSliceScanPlan
+     0.02s  0.92% 53.00%      0.02s  0.92%  runtime.adjustpointers
+     0.02s  0.92% 53.92%      0.45s 20.74%  runtime.findRunnable
+     0.02s  0.92% 54.84%      0.02s  0.92%  runtime.lock2
+     0.02s  0.92% 55.76%      0.16s  7.37%  runtime.mallocgc
+     0.02s  0.92% 56.68%      0.02s  0.92%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.02s  0.92% 57.60%      0.02s  0.92%  runtime.mallocgcTinySC2
+     0.02s  0.92% 58.53%      0.03s  1.38%  runtime.selectgo
+     0.02s  0.92% 59.45%      0.46s 21.20%  syscall.write
+     0.02s  0.92% 60.37%      0.03s  1.38%  time.now
+     0.01s  0.46% 60.83%      0.34s 15.67%  github.com/jackc/pgx/v5.(*Conn).Query
+     0.01s  0.46% 61.29%      0.11s  5.07%  github.com/jackc/pgx/v5.(*connRow).Scan
+     0.01s  0.46% 61.75%      0.44s 20.28%  github.com/jackc/pgx/v5/pgconn.(*PgConn).ExecStatement
+     0.01s  0.46% 62.21%      0.13s  5.99%  github.com/jackc/pgx/v5/pgproto3.(*Frontend).Receive
+     0.01s  0.46% 62.67%      0.10s  4.61%  github.com/jackc/pgx/v5/pgtype.(*Map).Encode
+     0.01s  0.46% 63.13%      0.05s  2.30%  github.com/jackc/pgx/v5/pgtype.(*Map).planEncode
+     0.01s  0.46% 63.59%      0.05s  2.30%  github.com/jackc/pgx/v5/pgtype.(*Map).planScan
+     0.01s  0.46% 64.06%      0.09s  4.15%  github.com/nikolaysavelev/soldout/internal/booking/adapters/pg.(*queries).getOrder
+     0.01s  0.46% 64.52%      0.06s  2.76%  github.com/valkey-io/valkey-go.(*mux).Do
+     0.01s  0.46% 64.98%      0.05s  2.30%  go.opentelemetry.io/otel/sdk/trace.(*recordingSpan).snapshot
+     0.01s  0.46% 65.44%      0.03s  1.38%  google.golang.org/protobuf/internal/impl.(*MessageInfo).sizePointerSlow
+     0.01s  0.46% 65.90%      0.02s  0.92%  internal/runtime/maps.typedmemmove
+     0.01s  0.46% 66.36%      0.03s  1.38%  runtime.(*mcentral).grow

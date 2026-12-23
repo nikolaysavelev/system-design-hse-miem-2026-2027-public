@@ -1,0 +1,9 @@
+ calls |  rows  |   ms   |                                                   query
+-------+--------+--------+-----------------------------------------------------------------------------------------------------------
+  1620 |   1620 | 188.13 | /* booking.insert_group_hold */ INSERT INTO holds(id,event_id,user_id,seat_id,group_id,status,expires_at,
+   600 | 482730 | 112.26 | /* booking.group_taken */ SELECT seat_id FROM holds WHERE event_id = $1 AND status IN ($2,$3)
+   600 |    600 |  27.54 | /* booking.insert_group */ INSERT INTO hold_groups(id,event_id,user_id,sector_id,size,row_no,first_no,ide
+   600 |      0 |  19.10 | /* booking.find_group */ SELECT g.id, g.sector_id, g.size, g.row_no, g.first_no, array_agg(h.id ORDER BY
+  1620 |   1620 |   5.46 | /* booking.lock_seat */ SELECT pg_advisory_xact_lock(hashtext($1::text), $2::int)
+     2 |   2000 |   1.14 | /* catalog.seats_by_sector */ SELECT s.id, s.sector_id, sec.venue_id, s.row_no, s.seat_no FROM seats s JO
+(6 rows)

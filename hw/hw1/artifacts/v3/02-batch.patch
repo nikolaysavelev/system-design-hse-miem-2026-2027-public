@@ -1,0 +1,78 @@
+--- a/soldout/internal/booking/app/service.go
++++ b/soldout/internal/booking/app/service.go
+@@ -28,6 +28,7 @@
+ 	FindGroup(ctx context.Context, in api.CreateGroupInput) (api.HoldGroup, bool, error)
+ 	TakenSeats(ctx context.Context, eventID uuid.UUID) (map[int64]bool, error)
+ 	InsertGroup(ctx context.Context, in api.CreateGroupInput, group api.HoldGroup, now time.Time) error
++	LockGroupSeats(ctx context.Context, eventID uuid.UUID, seatIDs []int64) error
+ 	LockSeat(ctx context.Context, eventID uuid.UUID, seatID int64) error
+ 	CountUserHolds(ctx context.Context, eventID, userID uuid.UUID) (int, error)
+ 	SeatSold(ctx context.Context, eventID uuid.UUID, seatID int64) (bool, error)
+--- a/soldout/internal/booking/app/group.go
++++ b/soldout/internal/booking/app/group.go
+@@ -99,10 +99,8 @@
+ 	}
+ 	// Один порядок для всех транзакций исключает цикл ожидания блокировок.
+ 	slices.Sort(group.SeatIDs)
+-	for _, id := range group.SeatIDs {
+-		if err := tx.LockSeat(ctx, in.EventID, id); err != nil {
+-			return api.HoldGroup{}, false, err
+-		}
++	if err := tx.LockGroupSeats(ctx, in.EventID, group.SeatIDs); err != nil {
++		return api.HoldGroup{}, false, err
+ 	}
+ 	now := s.now().UTC().Truncate(time.Microsecond)
+ 	group.ExpiresAt = now.Add(s.opts.HoldTTL)
+--- a/soldout/internal/booking/adapters/pg/group.go
++++ b/soldout/internal/booking/adapters/pg/group.go
+@@ -66,6 +66,18 @@
+ 	return taken, rows.Err()
+ }
+ 
++// LockGroupSeats берёт те же ключи, что LockSeat, одним вызовом PostgreSQL.
++// Упорядоченный список исключает разный порядок захвата у пересекающихся групп.
++func (q *queries) LockGroupSeats(ctx context.Context, eventID uuid.UUID, seatIDs []int64) error {
++	_, err := q.db.Exec(ctx, `/* booking.group_lock_seats */
++        SELECT pg_advisory_xact_lock(hashtext($1::text), s.id::int)
++        FROM unnest($2::bigint[]) AS s(id) ORDER BY s.id`, eventID, seatIDs)
++	if err != nil {
++		return fmt.Errorf("booking/pg: блокировка мест группы: %w", err)
++	}
++	return nil
++}
++
+ func (q *queries) InsertGroup(ctx context.Context, in api.CreateGroupInput, g api.HoldGroup, now time.Time) error {
+ 	_, err := q.db.Exec(ctx, `/* booking.insert_group */
+         INSERT INTO hold_groups(id,event_id,user_id,sector_id,size,row_no,first_no,idempotency_key)
+@@ -74,17 +86,20 @@
+ 	if err != nil {
+ 		return fmt.Errorf("booking/pg: запись группы: %w", err)
+ 	}
+-	for i, id := range g.SeatIDs {
+-		_, err = q.db.Exec(ctx, `/* booking.insert_group_hold */
+-            INSERT INTO holds(id,event_id,user_id,seat_id,group_id,status,expires_at,created_at)
+-            VALUES ($1,$2,$3,$4,$5,'active',$6,$7)`,
+-			g.HoldIDs[i], in.EventID, in.UserID, id, g.ID, g.ExpiresAt, now)
+-		if db.IsUniqueViolation(err, "holds_taken_uidx") || db.IsUniqueViolation(err, "uniq_active_hold") {
+-			return api.ErrSeatHeld
+-		}
+-		if err != nil {
+-			return fmt.Errorf("booking/pg: запись мест группы: %w", err)
+-		}
++	// unnest соединяет массивы попарно. Уникальный индекс проверяет каждое место.
++	tag, err := q.db.Exec(ctx, `/* booking.group_insert_holds */
++        INSERT INTO holds(id,event_id,user_id,seat_id,group_id,status,expires_at,created_at)
++        SELECT p.hold_id,$3,$4,p.seat_id,$5,'active',$6,$7
++        FROM unnest($1::uuid[], $2::bigint[]) AS p(hold_id,seat_id)`,
++		g.HoldIDs, g.SeatIDs, in.EventID, in.UserID, g.ID, g.ExpiresAt, now)
++	if db.IsUniqueViolation(err, "holds_taken_uidx") || db.IsUniqueViolation(err, "uniq_active_hold") {
++		return api.ErrSeatHeld
++	}
++	if err != nil {
++		return fmt.Errorf("booking/pg: запись мест группы: %w", err)
++	}
++	if tag.RowsAffected() != int64(in.Size) {
++		return fmt.Errorf("booking/pg: ожидалось %d мест, записано %d", in.Size, tag.RowsAffected())
+ 	}
+ 	return nil
+ }

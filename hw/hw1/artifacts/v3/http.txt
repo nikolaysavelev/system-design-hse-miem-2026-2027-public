@@ -1,0 +1,10 @@
+без допуска 401 admission_required
+без ключа 422 validation
+неверный размер 422 validation
+танцпол 422 validation
+другая площадка 422 validation
+нет сектора 404 not_found
+другой покупатель 401 admission_required
+8 запросов с одним ключом, создано групп: 1, одинаковых повторов: 7
+размер изменён 409 idempotency_conflict
+ещё два места при трёх активных 422 hold_limit

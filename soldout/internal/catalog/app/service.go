@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sort"
 	"time"
 
 	"sync"
@@ -124,6 +125,35 @@ func (s *Service) GetSeat(ctx context.Context, seatID int64) (api.Seat, error) {
 		return api.Seat{}, err
 	}
 	return seat.ToAPI(), nil
+}
+
+// SectorLayout отдаёт геометрию, а не асинхронную проекцию занятости.
+func (s *Service) SectorLayout(ctx context.Context, sectorID uuid.UUID) (api.Layout, error) {
+	sec, err := s.repo.GetSector(ctx, sectorID)
+	if err != nil {
+		return api.Layout{}, err
+	}
+	out := api.Layout{VenueID: sec.VenueID, Kind: sec.Kind}
+	if sec.Kind != api.SectorSeated {
+		return out, nil
+	}
+	// В кэше только места и координаты. Текущую занятость читает booking в транзакции.
+	seats, err := s.sectorSeats(ctx, sectorID)
+	if err != nil {
+		return api.Layout{}, err
+	}
+	out.Seats = make([]api.Seat, len(seats))
+	for i, seat := range seats {
+		out.Seats[i] = seat.ToAPI()
+	}
+	sort.Slice(out.Seats, func(i, j int) bool {
+		a, b := out.Seats[i], out.Seats[j]
+		if a.RowNo != b.RowNo {
+			return a.RowNo < b.RowNo
+		}
+		return a.SeatNo < b.SeatNo
+	})
+	return out, nil
 }
 
 // SeatMap — сводка по секторам из проекции (один GROUP BY вместо 40 000 строк).
